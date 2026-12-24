@@ -2,6 +2,27 @@
 
 # Neighborhood Map Studio
 
+**Turn a list of neighborhood places into a map you can review, revise and publish.**
+
+![Map Studio editing a Mission neighborhood draft with an artwork marker, layers and drawing controls](docs/screenshots/overview.png)
+
+*A disposable San Francisco project with sample artwork. Base map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).*
+
+[Build locally](#prerequisites-and-local-build) · [Start the service](#configuration-and-local-server) · [Capabilities](#features-and-current-boundaries)
+
+## Make a first draft
+
+A local editor can mark a favorite café, sketch the boundary of a walking area and prepare a neighborhood guide for review. A designer can change the illustration or label without changing the underlying street map.
+
+1. Start the local service and open a sample project. Verify the neighborhood and the draft you are editing.
+2. Enable street tiles when you want the basemap. The tile provider receives requests for the visible area. You can work on the overlay separately.
+3. In **Assets**, choose artwork you have permission to use and place it on the map. Use the drawing controls for a point or shape, then inspect its position and order in **Layers**.
+4. Save the draft. Reopen it, check the mobile layout and inspect the labels and attribution before choosing **Publish**.
+
+Use the [sample artwork](fixtures/artwork) for a rehearsal and the [frontend notes](frontend/README.md) when embedding the editor.
+
+### Editor and storage
+
 An OpenStreetMap-based editor for illustrated neighborhood maps: place artwork and
 annotations, draw geometry, organize layers, preview changes and publish versioned overlays.
 The initial projects are San Francisco Mission and Boston Back Bay.
