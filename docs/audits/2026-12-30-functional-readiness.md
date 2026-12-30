@@ -11,7 +11,7 @@ The React/Leaflet editor talks to FastAPI. The backend owns map revisions, artwo
 | Workflow | Evidence at this revision | Remaining boundary |
 | --- | --- | --- |
 | Edit a map | Web and shared geometry suites passed, including document- and shape-validation cases. They exercise the editing data model. | Verify drawing, revision conflicts and recovery in the browser with two authorised editors. |
-| Save and reload | The API/storage selection passed 19 checks and skipped 10 database cases in the initial run. The repository has a separate database suite and migration preflight. | Qualify migrations, durable artwork, reload after restart and restore on the actual target. The packaged integration patch and public per-map delivery have their own release gates. |
+| Save and reload | The initial API/storage run passed 19 checks and skipped 10 database cases without a database URL. On a fresh PostgreSQL 17 database, all 10 durable-storage cases then passed against the checked-in migrations. | Qualify migrations, durable artwork, reload after restart and restore on the actual target. The packaged integration patch and public per-map delivery have their own release gates. |
 | Operate the editor | The repository includes a container definition, deployment tooling and a Daytona readiness record. | Capture authenticated browser edit, publish and public readback on the intended deployment. |
 
 ## Verification record
@@ -19,6 +19,7 @@ The React/Leaflet editor talks to FastAPI. The backend owns map revisions, artwo
 | Check | Entry point | Observed result |
 | --- | --- | --- |
 | api-storage | `python -m pytest -q tests/test_core.py tests/test_http.py tests/test_database.py` | Passed · 19 passed, 10 skipped, 1 warning |
+| durable-postgres | `python -m pytest -q tests/test_database.py` | Passed · 10 passed |
 | geometry | `node shared/tests/run-tests.mjs` | Passed · 11 pass, 0 fail, 0 skipped |
 | web | `npm test` | Passed · 6 pass, 0 fail, 0 skipped |
 
