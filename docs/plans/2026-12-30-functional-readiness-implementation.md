@@ -1,6 +1,6 @@
 # neighborhood-map-studio implementation and acceptance plan
 
-30 December 2026 · Proposed work · [Functional readiness audit](https://github.com/splitintech/neighborhood-map-studio/blob/8e26f1c813a9d58039ebd85346b616562da1dffe/docs/audits/2026-12-30-functional-readiness.md) · [Planning baseline](https://github.com/splitintech/neighborhood-map-studio/commit/8e26f1c813a9d58039ebd85346b616562da1dffe).
+30 December 2026 · Implementation and acceptance record · [Functional readiness audit](https://github.com/splitintech/neighborhood-map-studio/blob/8e26f1c813a9d58039ebd85346b616562da1dffe/docs/audits/2026-12-30-functional-readiness.md) · [Planning baseline](https://github.com/splitintech/neighborhood-map-studio/commit/8e26f1c813a9d58039ebd85346b616562da1dffe).
 
 **Starting point.** The map editor, geometry and local API work with fixtures. Hosted editing and publication need deployment evidence.
 
@@ -77,6 +77,10 @@ Keep the previous public revision published until the replacement passes anonymo
 | 5. Restore | The rehearsal creates a fresh database, applies the schema, restores a data-only PostgreSQL dump and independently restores both artwork buckets. The browser checks published and private revision contents, asset identity, derivative digest and a subsequent republish. | The hosting operator must sign off on provider backup retention, the target restore, OAuth and each enabled surface. Release approval remains pending. |
 
 ### Re-run the disposable release rehearsal
+
+The full rehearsal passed locally against PostgreSQL 17.11 and in the Linux release container against PostgreSQL 16, with matching backup utilities. After restoring a data-only dump and both artwork buckets into a fresh database, it read back both revisions, compared three stored object digests, then republished the restored draft. [Hosted release-container run](https://github.com/splitintech/neighborhood-map-studio/actions/runs/52882758659/job/163715268030)
+
+Chromium also ran the actual public adapter and Leaflet on a disposable San Francisco Mission guide page. With the host switch off, the adapter issued zero projection requests. With it on, the anonymous database role returned the published revision and the browser decoded the expected content-addressed WebP. Retraction removed the overlay on a new visit. The same consumer read the restored and republished versions. The production guide and category pages still require the consumer integration and operating-team acceptance described in step 4.
 
 Build the frontend, install Chromium for the pinned Playwright release, and put PostgreSQL client tools and PostgREST 18.0 on `PATH`. With Python development dependencies installed, point `MAP_STUDIO_TEST_DATABASE_URL` at a **disposable loopback** PostgreSQL database using an account that can create test databases and roles. Then run `python scripts/qualify-durable-editor.py`. The rehearsal creates and drops three databases and removes its temporary buckets. GitHub Actions sets `MAP_STUDIO_TEST_IMAGE=neighborhood-map-studio:test` to exercise the built image.
 
