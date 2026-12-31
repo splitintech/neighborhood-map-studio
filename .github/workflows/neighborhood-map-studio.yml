@@ -33,7 +33,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: sudo apt-get update && sudo apt-get install -y libcairo2 postgresql-client
+      - name: Install backup tools for the PostgreSQL 16 service
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcairo2 postgresql-client-16
+          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
       - run: python -m pip install -r requirements-dev.txt
       - run: python3 scripts/check-migration.py
       - run: python -m pytest tests -q
