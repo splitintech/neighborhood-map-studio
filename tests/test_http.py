@@ -26,7 +26,9 @@ def test_no_auth_config_fails_closed_and_public_manifest_disabled(monkeypatch):
     monkeypatch.setattr(settings, 'github_client_secret', '')
     monkeypatch.setattr(settings, 'public_manifests_enabled', False)
     assert client.get('/api/auth/login').status_code == 503
-    assert client.get('/api/public/map-studio/san-francisco-mission').status_code == 404
+    manifest = client.get('/api/public/map-studio/san-francisco-mission')
+    assert manifest.status_code == 404
+    assert manifest.headers['cache-control'] == 'no-store'
     assert client.get('/healthz').json()['ok'] is True
     assert client.get('/openapi.json').status_code == 404
 

@@ -136,10 +136,7 @@ async def disable(key: str, request: Request):
 
 @public_router.get("/{key}")
 async def public_project(key: str):
-    return JSONResponse(
-        await store.public_manifest(_map_key(key)),
-        headers={"Cache-Control": "public, max-age=60", "X-Content-Type-Options": "nosniff"},
-    )
+    return await store.public_manifest(_map_key(key))
 
 
 __all__ = ["router", "public_router", "actor"]
