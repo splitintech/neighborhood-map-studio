@@ -125,6 +125,7 @@ async function edit(first, token, anonymous) {
   await Promise.all([button(a, "Save").click(timeout), button(b, "Save").click(timeout)]);
   await Promise.all([button(a, "Retry editing").waitFor(timeout), button(b, "Open latest draft").waitFor(timeout)]);
   assert.deepEqual(await draft(second.context), firstSaved);
+  await first.context.close();
   const download = b.waitForEvent("download");
   await button(b, "Download local edits").click();
   const localFile = await download;
