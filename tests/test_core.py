@@ -86,18 +86,18 @@ async def test_rpc_maps_revision_conflict_without_leaking_provider_details(monke
 
 
 @pytest.mark.asyncio
-async def test_public_manifest_uses_anon_transport_without_browser_token(monkeypatch):
+async def test_public_manifest_uses_per_map_delivery_projection(monkeypatch):
     calls = []
     monkeypatch.setattr(store.settings, "public_manifests_enabled", True)
 
     async def transport(method, path, **kwargs):
-        calls.append(kwargs)
-        return response({"version_id": str(uuid4()), "document": document(), "assets": []})
+        calls.append((path, kwargs["json_body"]))
+        return response({"versionId": str(uuid4()), "document": document(), "assets": []})
 
     monkeypatch.setattr(store, "supabase_request", transport)
     result = await store.public_manifest("san-francisco-mission")
     assert result["assets"] == []
-    assert calls[0].get("access_token") is None and calls[0].get("service_role") is None
+    assert calls == [("/rest/v1/rpc/map_studio_delivery_manifest", {"p_map_key": "san-francisco-mission"})]
 
 
 @pytest.mark.asyncio

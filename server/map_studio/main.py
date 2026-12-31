@@ -51,6 +51,8 @@ async def response_policy(request: Request, call_next):
     )
     if not request.url.path.startswith("/api/public/"):
         response.headers["Cache-Control"] = "private, no-store"
+    elif request.url.path.startswith("/api/public/map-studio/"):
+        response.headers["Cache-Control"] = "no-store"
     return response
 
 

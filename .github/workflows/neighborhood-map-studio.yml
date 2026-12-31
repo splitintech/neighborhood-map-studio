@@ -33,7 +33,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: sudo apt-get update && sudo apt-get install -y libcairo2
+      - run: sudo apt-get update && sudo apt-get install -y libcairo2 postgresql-client
       - run: python -m pip install -r requirements-dev.txt
       - run: python3 scripts/check-migration.py
       - run: python -m pytest tests -q
@@ -52,7 +52,21 @@ jobs:
           for attempt in 1 2 3 4 5; do curl --fail --silent http://127.0.0.1:3000/healthz && break || sleep 1; done
           cd frontend
           npm run test:browser
+      - name: Prepare PostgREST for durable browser qualification
+        run: |
+          directory="$(mktemp -d "$RUNNER_TEMP/map-studio-postgrest.XXXXXX")"
+          asset=postgrest-v18.0-linux-static-x86-64.tar.xz
+          curl --fail --location --retry 3 --output "$directory/$asset" "https://github.com/PostgREST/postgrest/releases/download/v18.0/$asset"
+          printf '%s  %s\n' 28729c0247706677e65ceeeea73f39601eddcd86006721593c888dc031e93776 "$directory/$asset" | sha256sum --check
+          tar -xJf "$directory/$asset" -C "$directory" postgrest
+          echo "$directory" >> "$GITHUB_PATH"
       - run: docker build --tag neighborhood-map-studio:test .
+      - name: Durable browser publication and restore rehearsal
+        env:
+          MAP_STUDIO_TEST_IMAGE: neighborhood-map-studio:test
+        run: |
+          docker image inspect --format '{{.Id}}' "$MAP_STUDIO_TEST_IMAGE"
+          python scripts/qualify-durable-editor.py
       - name: Offline release-container readiness and access boundary
         run: |
           set -eu

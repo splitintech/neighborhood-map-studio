@@ -225,11 +225,11 @@ async def list_assets(record: Any, map_key: str) -> list[dict[str, Any]]:
 async def public_manifest(map_key: str) -> dict[str, Any]:
     if not settings.public_manifests_enabled:
         raise HTTPException(status_code=404, detail="map_studio_not_found")
-    result = _first(await public_rpc("map_studio_public_manifest", {"p_map_key": map_key}))
-    if not isinstance(result, dict) or not result.get("version_id"):
+    result = _first(await public_rpc("map_studio_delivery_manifest", {"p_map_key": map_key}))
+    if not isinstance(result, dict) or not result.get("versionId"):
         raise HTTPException(status_code=404, detail="map_studio_not_found")
     return {
-        "versionId": result.get("version_id"),
+        "versionId": result["versionId"],
         "document": result.get("document"),
         "assets": [_asset(item, public=True) for item in result.get("assets", []) if isinstance(item, dict) and item.get("state") == "ready"],
     }

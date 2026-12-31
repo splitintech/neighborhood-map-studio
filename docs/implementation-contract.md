@@ -49,15 +49,17 @@ JSON errors use standard FastAPI detail; browser should show meaningful messages
 - admin POST `/projects/{key}/disable` -> `{ok:true}`
 
 Public GET `/api/public/map-studio/{key}` ->
-`{versionId,document,assets:Asset[]}` or 404; never starts Daytona.
+`{versionId,document,assets:Asset[]}` or 404. This optional URL requires the Studio runtime.
 Public asset URLs use Supabase public published bucket content-hash paths.
 
 ## Durable boundary
+
+Public manifests withhold later drafts and stop returning a version after the per-map flag is cleared. Previously copied content-addressed derivatives remain in the published bucket for version retention.
 
 The standalone API verifies an opaque server-side GitHub session and injects its owner ID into service-role RPC calls. Each RPC checks explicit membership. The browser never supplies the actor ID or privileged storage credentials.
 
 `map_studio_*` tables store projects, canonical source projections, memberships, drafts, leases, versions, assets, idempotency records and session state. Source re-import is an administrative operation. Private asset URLs are scoped API routes; published assets are immutable content-hashed WebP files.
 
-The optional `/api/public/map-studio/{key}` endpoint is disabled by default. Production public pages should use `integrations/public-layers.ts` and the external `map_studio_delivery_manifest` projection, gated by a per-map database flag, to avoid a Daytona dependency.
+The optional `/api/public/map-studio/{key}` endpoint requires both the application opt-in and the per-map database opt-in. Both default to disabled. Production public pages should use `integrations/public-layers.ts` and the external `map_studio_delivery_manifest` projection, gated by a per-map database flag, to avoid a Daytona dependency.
 
 PostgREST table/composite RPCs return row arrays even for one result. The storage adapter normalizes the single-asset read/register functions; list functions retain arrays. See [PostgREST resource representation](https://postgrest.org/en/latest/references/api/resource_representation.html) and [RPC return shapes](https://postgrest.org/en/v12/references/api/functions.html).
