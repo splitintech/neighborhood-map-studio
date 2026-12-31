@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from server.map_studio.config import OWNER_EMAIL, OWNER_ID
 
-MAP_KEY = "browser-qualification"
+MAP_KEY = "san-francisco-mission"
 MIGRATIONS = sorted((ROOT / "migrations").glob("*.sql"))
 APP_PORT = int(os.environ.get("MAP_STUDIO_QUALIFICATION_PORT", "3100"))
 APP = f"http://127.0.0.1:{APP_PORT}"
@@ -36,15 +36,15 @@ POSTGREST = f"http://127.0.0.1:{APP_PORT + 2}"
 JWT_SECRET = secrets.token_urlsafe(48)
 
 
-def service_token():
+def role_token(role):
     def encode(raw):
         return base64.urlsafe_b64encode(raw).decode().rstrip("=")
 
-    claims = encode(b'{"alg":"HS256","typ":"JWT"}') + "." + encode(b'{"role":"service_role"}')
+    claims = encode(b'{"alg":"HS256","typ":"JWT"}') + "." + encode(json.dumps({"role": role}).encode())
     return claims + "." + encode(hmac.digest(JWT_SECRET.encode(), claims.encode(), "sha256"))
 
 
-SERVICE_TOKEN = service_token()
+SERVICE_TOKEN = role_token("service_role")
 ASSET_PATH = re.compile(
     r"/storage/v1/object/(?:(public)/)?(map-studio-private|map-studio-published)/"
     r"([a-z0-9.-]+(?:/[a-z0-9.-]+)*)"
@@ -244,6 +244,7 @@ def browser(stage, gateway, database, receipt):
     environment = {
         **os.environ, "MAP_STUDIO_TEST_BASE_URL": APP, "MAP_STUDIO_TEST_STORAGE_URL": gateway,
         "MAP_STUDIO_TEST_SESSIONS": json.dumps(sessions(database, 2)), "MAP_STUDIO_TEST_RECEIPT": str(receipt),
+        "MAP_STUDIO_TEST_MAP_KEY": MAP_KEY, "MAP_STUDIO_TEST_ANON_KEY": role_token("anon"),
     }
     subprocess.run(["node", "frontend/tests/durable-editor.mjs", stage], cwd=ROOT, env=environment, check=True)
 

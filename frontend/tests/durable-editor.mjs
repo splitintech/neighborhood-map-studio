@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { checkPublicMap } from "./public-host.mjs";
 
 const stage = process.argv[2];
 const { MAP_STUDIO_TEST_BASE_URL: base, MAP_STUDIO_TEST_STORAGE_URL: storage,
   MAP_STUDIO_TEST_SESSIONS: cookies, MAP_STUDIO_TEST_RECEIPT: receiptPath } = process.env;
-const key = "browser-qualification";
+const key = process.env.MAP_STUDIO_TEST_MAP_KEY;
 const project = `${base}/api/bff/map-studio/projects/${key}`;
 const publicUrl = `${base}/api/public/map-studio/${key}`;
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -85,6 +86,7 @@ async function readPublic(context, expected, revision = expected.published) {
   assert.equal(projection.versionId, expected.versionId);
   assert.deepEqual(projection.document, document);
   assert.equal(projection.assets[0].publicPath, `${expected.digest}.webp`);
+  await checkPublicMap(context, storage, key, expected.digest);
   assert.equal((await context.request.get(`${project}/assets/${expected.assetId}/content`)).status(), 401);
   await page.close();
 }
@@ -198,6 +200,7 @@ try {
     if (stage === "retract") {
       assert.equal((await anonymous.request.get(publicUrl)).status(), 404);
       assert.equal(await delivery(anonymous), null);
+      await checkPublicMap(anonymous, storage, key, null);
       console.log("Per-map retraction removed both public manifests.");
     } else {
       const signedIn = await editor(tokenA);
